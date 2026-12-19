@@ -25,6 +25,8 @@ copy(JSON.stringify({ access_token: localStorage.getItem('auth_token'), refresh_
 
 登录后插件会自动从你账号里选一把 API key 用来调模型；没有就会自动新建成员名 `magpie` 的 key。
 
+插件图标默认读取 TokenFuture 的公开站点 logo（`/api/v1/settings/public`），站点不可用时回退到插件内置图标；可在插件配置中把 `iconSource` 设为 `local` 使用内置图标，或直接填写 `https://` / `data:image/` 地址。
+
 ## 三个功能
 
 - **每日签到**：`/api/v1/user/checkin`。规则是连续 1→5 天递增、第 6 天起 5 额度、断签重头；北京时间 0 点更新。受 magpie「设置 → 用量 → 插件 → 每日签到」开关控制。

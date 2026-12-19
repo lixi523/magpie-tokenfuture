@@ -22,10 +22,13 @@
   "license": "MIT",
   "magpie": {
     "name": "TokenFuture",
-    "icon": "https://tokenfuture.si/favicon.png",
+    "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4NCiAgPGRlZnM+DQogICAgPGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+DQogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM2MzY2ZjEiLz4NCiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzhiNWNmNiIvPg0KICAgIDwvbGluZWFyR3JhZGllbnQ+DQogIDwvZGVmcz4NCiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9InVybCgjZykiLz4NCiAgPHRleHQgeD0iMzIiIHk9IjQxIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlRGPC90ZXh0Pg0KPC9zdmc+",
     "summary": {
       "en": "TokenFuture (tokenfuture.si) OpenAI-compatible gateway: paste a browser token once for auto daily check-in + balance, and call GPT models.",
       "zh": "TokenFuture（tokenfuture.si）OpenAI 兼容网关：粘贴一次网页令牌即可每日自动签到 + 查余额，并调用 GPT 系列模型。"
+    },
+    "options": {
+      "iconSource": "site"
     }
   }
 }

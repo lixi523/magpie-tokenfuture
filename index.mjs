@@ -18,10 +18,59 @@
 //
 // 这个插件做三件事：签到（checkin）、余额（usage）、模型调用（provider，多分组）。
 
+import { readFile } from "node:fs/promises"
+
 const PROVIDER = "tokenfuture"
 const BASE_URL = "https://tokenfuture.si/v1"
 const PANEL_BASE = "https://tokenfuture.si"
 const PANEL_PREFIX = "/api/v1"
+const ICON_FILE = new URL("./icon.svg", import.meta.url)
+
+async function bundledIcon() {
+  try {
+    const svg = await readFile(ICON_FILE)
+    return `data:image/svg+xml;base64,${svg.toString("base64")}`
+  } catch {
+    return undefined
+  }
+}
+
+async function siteIcon(panelBase) {
+  let origin
+  try {
+    origin = new URL(String(panelBase)).origin
+  } catch {
+    return undefined
+  }
+
+  let state
+  try {
+    state = await panelRequest("/settings/public", {
+      signal: AbortSignal.timeout(3000),
+    })
+  } catch {
+    return undefined
+  }
+  if (!state.ok) return undefined
+
+  const logo = typeof state.data?.site_logo === "string" ? state.data.site_logo.trim() : ""
+  if (!logo) return `${origin}/logo.svg`
+  try {
+    return new URL(logo, origin).href
+  } catch {
+    return undefined
+  }
+}
+
+async function pluginIcon(source, panelBase) {
+  const wanted = String(source ?? "").trim().toLowerCase()
+  if (/^https?:\/\//i.test(source) || /^data:image\//i.test(source)) return String(source).trim()
+  if (wanted === "site") {
+    const fromSite = await siteIcon(panelBase)
+    if (fromSite) return fromSite
+  }
+  return bundledIcon()
+}
 
 // 模型静态兜底清单（context/output 为目录估算值，实际调用以上游为准）。
 // 网关另报实时清单，provider.models 会按分组逐个拉取。
@@ -58,7 +107,7 @@ const EFFORTS = ["low", "medium", "high", "xhigh", "max"]
 
 // ---- 面板 API 封装 -----------------------------------------------------
 async function panelRequest(path, options = {}) {
-  const { token, method = "GET", body } = options
+  const { token, method = "GET", body, signal } = options
   const headers = { accept: "application/json" }
   if (token) headers.authorization = `Bearer ${token}`
   if (body !== undefined) headers["content-type"] = "application/json"
@@ -67,7 +116,7 @@ async function panelRequest(path, options = {}) {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(15000),
+    signal: signal ?? AbortSignal.timeout(15000),
   })
 
   const text = await res.text()
@@ -358,7 +407,8 @@ function classifyCheckin(status) {
     message: `签到成功，获得 ${Number.isFinite(Number(status.reward_amount)) ? Number(status.reward_amount) : 0} 额度`,
   }
 }// ---- 主工厂 ------------------------------------------------------------
-export const TokenfuturePlugin = async (input) => {
+export const TokenfuturePlugin = async (input, options) => {
+  const icon = await pluginIcon(options?.iconSource, PANEL_BASE)
   return {
     config: async (cfg) => {
       cfg.provider ??= {}
@@ -374,6 +424,7 @@ export const TokenfuturePlugin = async (input) => {
 
     auth: {
       provider: PROVIDER,
+      ...(icon ? { icon } : {}),
       methods: [
         {
           // 网页令牌方式：签到需要面板的 JWT，API key 干不了这事。
